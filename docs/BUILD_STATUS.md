@@ -205,7 +205,7 @@ update is a file copy. Do this the next time the Pi is on the LAN.
 | `table-arcade` (main) | `cef0897`, `2e63e80`, `75ccd3b` Ribbit + Big Pond; `7ca930c` six-button | `index.html`, `README.md`, `games/ribbit.html`, `games/assets/ribbit/champion-red.png`, `games/assets/ribbit/champion-blue.png`, `games/word-forge.html`, `games/rainbow-unicorn-quest.html`, `games/pinball/js/input.js` |
 | `pi-arcade-kiosk` (cocktail-table) | `4ee256a` Ribbit map; `2fd59d3` six-button, plus this edit | `frontend/table-shim.js`, `docs/CONTROLLERS.md`, this file |
 
-| `star-trek` (master, separate repo) | `af7a902` US spelling, `fde263e` break-away, `26a3ce6` comm faces | run `./deploy.sh` in `Desktop/star-trek`: it copies `games/star-trek.html` AND `games/assets/startrek/` (now with the six enemy ships from Glen's Meta sheet plus three *-away.png break-away side views and eight portrait-*.png crew faces, 2026-12-14) to the Pi with an md5 check. The ship PNGs are on THIS PC only, never in git: a fresh clone does not have them. |
+| `star-trek` (master, separate repo) | `af7a902` US spelling, `fde263e` break-away, `26a3ce6` comm faces, `cf3f881` enemy hails | run `./deploy.sh` in `Desktop/star-trek`: it copies `games/star-trek.html` AND `games/assets/startrek/` (now with the six enemy ships from Glen's Meta sheet plus three *-away.png break-away side views and 16 portrait-*.png faces: 8 crew + 8 villains, 2026-12-14) to the Pi with an md5 check. The ship PNGs are on THIS PC only, never in git: a fresh clone does not have them. |
 
 What it adds on the cabinet: **Ribbit** (new game, 10 levels to the Big Pond)
 and **six-button SNES-style controls** in every table game, with a
