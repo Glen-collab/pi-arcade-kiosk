@@ -179,3 +179,48 @@ All three accept any controller in the 436-profile set. Plug in and go.
 - `install/retroarch.cfg` — base RetroArch config with udev driver, autodetect, axis threshold
 - `launcher/launch_game.sh` — per-launch override with exit hotkey, max_users floor, per-system Player 1 binds
 - `docs/PI5_FULL_SETUP.md` — full setup guide including controllers (Step 6.5)
+
+---
+
+## Table games: six buttons and per-player controls (2026-12-14)
+
+The browser table games read pads through `frontend/table-shim.js`. Since
+Glen moved to six-button SNES-style arcade sticks, the shim has two layouts
+per game:
+
+- **`ACTIONS`**: the SNES layout, used for every pad except the two USB NES
+  models. A, B, X, Y, L and R are six separate buttons. Each game lists its
+  moves (Ribbit: LEAP A, CROAK B, TONGUE X/Y; Banana Barrage: THROW A, AIM L/R,
+  POWER X/Y; ...).
+- **`MAPS`**: the original two-button NES layout (A, B, A+B). NES pads
+  (081f:e401, 0810:e501) still use it, unchanged.
+
+Physical numbering defaults to the SNES clones' (X=0 A=1 B=2 Y=3 L=4 R=5
+Select=8 Start=9).
+
+**Pause menu > CONTROLS ▸**, per player:
+
+| Entry | What it does | Saved as (localStorage) |
+|---|---|---|
+| PLAYER n BUTTONS: ... | press a button for each of this game's moves; START keeps one, SELECT cancels | `cab.keys.<game>.<n>` |
+| PLAYER n · TEACH MY CONTROLLER | press the stick's A, B, X, Y, L, R, SELECT, START in turn: for an encoder wired in any order. Applies to every table game while the same pad model is in that seat | `cab.pad.<seat 0/1>` |
+| STANDARD BUTTONS FOR THIS GAME | clears both players' choices for this game | |
+| FORGET TAUGHT CONTROLLERS | clears both taught sticks | |
+
+Word Forge, Rainbow Unicorn Quest and Pinball read the pads themselves, so
+the shim also publishes `window.CabPad` for them: `CabPad.map(gp, seat)` says
+which physical button is A/B/X/Y/L/R/SELECT/START (taught stick, NES pad,
+standard-mapped pad or SNES clone), `CabPad.read(gp, seat)` is the shim's own
+reading, `CabPad.binds(seat)` that seat's CHANGE BUTTONS choices. Off the
+cabinet (no shim) each game falls back to its old guesses.
+
+- **Word Forge**: A, B, C=X, D=Y, E=L, F=R, as before, now through the taught
+  map. It has no shim pause menu (`native`), so teach a stick from any other
+  game; Word Forge picks it up.
+- **Rainbow Unicorn Quest**: A jump, B shoot (Down+B poop), and on six-button
+  pads X poops and Y shoots too.
+- **Pinball**: CONTROLS ▸ works there. LEFT FLIPPER B/L, RIGHT FLIPPER A/R,
+  PLUNGER A/B, plus the D-pad flips as always.
+
+Pads Chrome reports as `mapping: "standard"` (Xbox-style) are read by
+position, as on a SNES pad: bottom = B, right = A, left = Y, top = X.

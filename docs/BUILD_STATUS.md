@@ -192,6 +192,44 @@ came back showing negative cost, which is impossible — run-to-run variance
 
 ---
 
+## WAITING TO DEPLOY TO THE PI (written 2026-12-14)
+
+The Pi was off while this was built, so none of it is on the cabinet yet.
+Everything is pushed to GitHub; the Pi's copies are NOT git checkouts, so the
+update is a file copy. Do this the next time the Pi is on the LAN.
+
+**What is waiting**
+
+| Repo | Commit(s) | Files |
+|---|---|---|
+| `table-arcade` (main) | `cef0897`, `2e63e80`, `75ccd3b` Ribbit + Big Pond; the six-button commit after them | `index.html`, `README.md`, `games/ribbit.html`, `games/assets/ribbit/champion-red.png`, `games/assets/ribbit/champion-blue.png`, `games/word-forge.html`, `games/rainbow-unicorn-quest.html`, `games/pinball/js/input.js` |
+| `pi-arcade-kiosk` (cocktail-table) | `4ee256a` Ribbit map; the six-button commit after it | `frontend/table-shim.js`, `docs/CONTROLLERS.md`, this file |
+
+What it adds on the cabinet: **Ribbit** (new game, 10 levels to the Big Pond)
+and **six-button SNES-style controls** in every table game, with a
+CONTROLS ▸ entry in the pause menu (see `docs/CONTROLLERS.md`).
+
+**How (from the Windows box, Pi at `pi@192.168.1.177`, always `ssh -4`)**
+
+1. `ssh -4 pi@192.168.1.177 'cd ~/table-arcade && md5sum index.html games/*.html games/pinball/js/input.js; md5sum ~/pi_arcade_kiosk/frontend/table-shim.js'`
+   and compare with the same files at the commit last deployed. Anything that
+   differs from BOTH that commit and the new one was edited on the Pi: stop
+   and look before overwriting it.
+2. Back up what will be replaced:
+   `ssh -4 pi@192.168.1.177 'mkdir -p ~/deploy-backup-$(date +%F) && cp -r ~/table-arcade/index.html ~/table-arcade/games ~/pi_arcade_kiosk/frontend/table-shim.js ~/deploy-backup-$(date +%F)/'`
+3. Copy the files in the table above (`scp`), into `~/table-arcade/...` and
+   `~/pi_arcade_kiosk/frontend/`. Make `~/table-arcade/games/assets/ribbit/`
+   first.
+4. No restart: the kiosk serves from disk. Reload the picker (or reboot) and
+   check, on the screen: Ribbit's tile is in the picker; Ribbit starts in
+   2 PLAYER; Start opens the pause menu and shows CONTROLS ▸.
+5. With the real arcade sticks: if any button does the wrong thing, pause >
+   CONTROLS ▸ > TEACH MY CONTROLLER for that seat, once. It is remembered on
+   the Pi's browser for every table game.
+6. Strike this section out (or delete it) once done.
+
+---
+
 ## Still to do
 
 **Physical, blocking everything visual:**

@@ -24,6 +24,7 @@
   "use strict";
 
   var GAME = (location.pathname.match(/([^/]+)\.html$/) || [])[1] || "";
+  if (/\/pinball\//.test(location.pathname)) GAME = "pinball";   // its page is index.html
   var BOARD_GAMES = ["chess", "checkers", "drop-four", "sea-strike"];
   var IS_BOARD = BOARD_GAMES.indexOf(GAME) !== -1;
 
@@ -81,10 +82,93 @@
     }
   };
 
+  // ---- SNES-style layouts ------------------------------------------------
+  // Glen, 2026-12-14: the table is getting arcade sticks with a full D-pad and
+  // six buttons laid out like a SNES pad, "we need more buttons". MAPS above
+  // stays exactly as it was for the two-button NES pads; every other pad uses
+  // these. Each move names the key it sends for player 1 and player 2 and the
+  // button(s) it starts on. A player can change them per game from the pause
+  // menu (CONTROLS > CHANGE BUTTONS), saved in this browser.
+  var BTN6 = ["A", "B", "X", "Y", "L", "R"];
+  var WASD = { up: ["KeyW", "ArrowUp"], down: ["KeyS", "ArrowDown"],
+               left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"] };
+  var LR = { left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"] };
+  var ACTIONS = {
+    "light-racer": { dirs: WASD, acts: [
+      { name: "BOOST", keys: ["Space", "Enter"], btn: ["A", "B"] } ] },
+    "serpent-duel": { dirs: WASD, acts: [] },
+    "rally": { dirs: LR, acts: [] },
+    "twin-siege": { dirs: LR, acts: [
+      { name: "FIRE", keys: ["Space", "Enter"], btn: ["A", "B"] } ] },
+    "orbit-duel": { dirs: { left: LR.left, right: LR.right, up: ["KeyW", "ArrowUp"] }, acts: [
+      { name: "FIRE", keys: ["Space", "Enter"], btn: ["A"] },
+      { name: "THRUST", keys: ["KeyW", "ArrowUp"], btn: ["B"] },
+      { name: "HYPERSPACE", keys: ["KeyE", "ShiftRight"], btn: ["X"] } ] },
+    "iron-treads": { dirs: WASD, acts: [
+      { name: "FIRE", keys: ["Space", "Enter"], btn: ["A", "B"] } ] },
+    "star-trek": { dirs: WASD, acts: [
+      { name: "PHASERS / CONFIRM", keys: ["Space", "Enter"], btn: ["A"] },
+      { name: "TORPEDO / OFFICER", keys: ["KeyQ", "ShiftRight"], btn: ["B"] },
+      { name: "CONSOLE", keys: ["KeyE", null], btn: ["X"] } ] },
+    "falcon-gunners": { dirs: WASD, acts: [
+      { name: "FIRE", keys: ["Space", "Enter"], btn: ["A"] },
+      { name: "TORPEDO", keys: ["KeyQ", "ShiftRight"], btn: ["B"] } ] },
+    "banana-barrage": { dirs: WASD, acts: [
+      { name: "THROW", keys: ["Space", "Enter"], btn: ["A"] },
+      { name: "AIM LEFT", keys: ["KeyQ", "Comma"], btn: ["L"] },
+      { name: "AIM RIGHT", keys: ["KeyE", "Period"], btn: ["R"] },
+      { name: "MORE POWER", keys: ["KeyR", "PageUp"], btn: ["X"] },
+      { name: "LESS POWER", keys: ["KeyF", "PageDown"], btn: ["Y"] } ] },
+    "ribbit": { dirs: WASD, acts: [
+      { name: "LEAP", keys: ["Space", "Enter"], btn: ["A"] },
+      { name: "CROAK", keys: ["KeyQ", "ShiftRight"], btn: ["B"] },
+      { name: "TONGUE", keys: ["KeyE", "Slash"], btn: ["X", "Y"] } ] },
+    // Pinball reads the pads itself (js/input.js, through window.CabPad), so
+    // its moves send no keys: they are here for the CONTROLS menu.
+    "pinball": { native: true, dirs: {}, acts: [
+      { name: "LEFT FLIPPER", keys: [null, null], btn: ["B", "L"] },
+      { name: "RIGHT FLIPPER", keys: [null, null], btn: ["A", "R"] },
+      { name: "PLUNGER", keys: [null, null], btn: ["A", "B"] } ] }
+  };
+  // The moves a player can rebind: the ones that send a key for that seat.
+  function actsFor(j) {
+    var a = ACTIONS[GAME];
+    return a ? a.acts.filter(function (x) { return a.native || !!x.keys[j]; }) : [];
+  }
+
+  function loadJSON(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function saveJSON(k, v) {
+    try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+  }
+  // A player's own buttons for this game, read once and refreshed on save.
+  var bindCache = {};
+  function userBinds(j) {
+    if (!(j in bindCache)) bindCache[j] = loadJSON("cab.keys." + GAME + "." + (j + 1)) || {};
+    return bindCache[j];
+  }
+
+  // Which physical button is which SNES button. The default is the SNES
+  // clones' numbering (below). TEACH MY CONTROLLER overrides it per seat, for
+  // an arcade stick whose buttons were wired to the encoder in any order;
+  // it applies to every game, and only while the same model of pad is in
+  // that seat.
+  var SNES_BTNS = ["A", "B", "X", "Y", "L", "R", "SELECT", "START"];
+  var DEFAULT_PHYS = { A: 1, B: 2, X: 0, Y: 3, L: 4, R: 5, SELECT: 8, START: 9 };
+  // Pads Chrome maps to the standard layout, by POSITION as on a SNES pad:
+  // A right (1), B bottom (0), X top (3), Y left (2).
+  var STD_PHYS = { A: 1, B: 0, X: 3, Y: 2, L: 4, R: 5, SELECT: 8, START: 9 };
+  var NES_PHYS = { A: 1, B: 0, X: -1, Y: -1, L: -1, R: -1, SELECT: 8, START: 9 };
+  var taughtCache = {};
+  function taught(slot, gp) {
+    if (!(slot in taughtCache)) taughtCache[slot] = loadJSON("cab.pad." + slot);
+    var t = taughtCache[slot];
+    return t && t.id === gp.id && t.map ? t.map : null;
+  }
+
   var KEYNAME = {
     Space: " ", Enter: "Enter", Comma: ",", Period: ".",
     PageUp: "PageUp", PageDown: "PageDown",
-    ShiftLeft: "Shift", ShiftRight: "Shift",
+    ShiftLeft: "Shift", ShiftRight: "Shift", Slash: "/",
     ArrowUp: "ArrowUp", ArrowDown: "ArrowDown",
     ArrowLeft: "ArrowLeft", ArrowRight: "ArrowRight"
   };
@@ -174,12 +258,13 @@
   // Windows 2026-09-28). There is no X or Y, so A and B are the whole game.
   function isNesPad(gp) { return /081f.*e401|0810.*e501/i.test(gp.id || ""); }
 
-  function readPad(gp) {
+  function readPad(gp, slot) {
     if (!gp) return null;
     var b = gp.buttons, ax = gp.axes;
     function pressed(i) { return !!(b[i] && b[i].pressed); }
     var hat = hatDir(ax) || {};
-    if (isNesPad(gp)) {
+    var tm = taught(slot || 0, gp);
+    if (isNesPad(gp) && !tm) {
       return {
         up:    (ax[1] || 0) < -DEAD, down:  (ax[1] || 0) > DEAD,
         left:  (ax[0] || 0) < -DEAD, right: (ax[0] || 0) > DEAD,
@@ -188,25 +273,33 @@
         prim:  pressed(0) || pressed(1),   // A or B, as on the SNES pads
         sec:   pressed(0) && pressed(1),   // the third button is A+B together
         y: false, x: false, l: false, r: false,
+        A: pressed(1), B: pressed(0), X: false, Y: false, L: false, R: false,
+        nes: true,
         select: pressed(8),
         start:  pressed(9)
       };
     }
+    var m = tm || (gp.mapping === "standard" ? STD_PHYS : DEFAULT_PHYS);
+    function P(n) { return pressed(m[n]); }
     return {
       up:     (ax[1] || 0) < -DEAD || pressed(12) || !!hat.up,
       down:   (ax[1] || 0) >  DEAD || pressed(13) || !!hat.down,
       left:   (ax[0] || 0) < -DEAD || pressed(14) || !!hat.left,
       right:  (ax[0] || 0) >  DEAD || pressed(15) || !!hat.right,
-      a:      pressed(1) || pressed(0),   // A (X counts too: same side of the pad)
-      b:      pressed(2) || pressed(3),   // B (and Y)
-      prim:   pressed(2) || pressed(1),   // B or A
-      sec:    pressed(3) || pressed(0),   // Y or X, for games wanting one extra
-      y:      pressed(3),                 // separately, for games wanting two
-      x:      pressed(0),
-      l:      pressed(4),
-      r:      pressed(5),
-      select: pressed(8),
-      start:  pressed(9)
+      // The six on their own, for games (ACTIONS) ...
+      A: P("A"), B: P("B"), X: P("X"), Y: P("Y"), L: P("L"), R: P("R"),
+      nes: false,
+      // ... and grouped, for the menus, which accept either side of the pad.
+      a:      P("A") || P("X"),
+      b:      P("B") || P("Y"),
+      prim:   P("B") || P("A"),
+      sec:    P("Y") || P("X"),
+      y:      P("Y"),
+      x:      P("X"),
+      l:      P("L"),
+      r:      P("R"),
+      select: P("SELECT"),
+      start:  P("START")
     };
   }
 
@@ -215,13 +308,26 @@
   // press landed twice and START opened two pause menus on top of each other.
   // Such a game gets the exit combo and nothing else — it has to stay, since a
   // game you cannot leave is a brick on a cabinet with no keyboard.
+  // For the games that read the pads themselves (Word Forge, Rainbow Unicorn,
+  // Pinball): which physical button is each SNES button for this seat, taught
+  // stick included, so TEACH MY CONTROLLER in any game reaches them too.
+  window.CabPad = {
+    map: function (gp, slot) {
+      var t = taught(slot || 0, gp);
+      if (t) return t;
+      return isNesPad(gp) ? NES_PHYS : gp.mapping === "standard" ? STD_PHYS : DEFAULT_PHYS;
+    },
+    read: function (gp, slot) { return readPad(gp, slot); },
+    binds: function (slot) { return userBinds(slot || 0); }
+  };
+
   var nativeMeta = document.querySelector('meta[name="table-shim"]');
   if (nativeMeta && nativeMeta.content === "native") {
     var nExitHeld = 0, nLeaving = false;
     (function nativeTick() {
       var gs = pads(), want = false;
       for (var i = 0; i < 2; i++) {
-        var p = readPad(gs[i]);
+        var p = readPad(gs[i], i);
         if (p && p.select && p.start) want = true;
       }
       if (want && !nLeaving) {
@@ -533,7 +639,96 @@
     return el;
   }
 
+  // ---- CONTROLS: per-player buttons -----------------------------------------
+  // bind is set while a player is pressing buttons to choose them:
+  //   kind "keys"  : one press per move of this game (LEAP, CROAK...)
+  //   kind "teach" : one press per SNES button, for an arcade stick
+  var bind = null, ctlMsg = "";
+  function btnName(list) { return (list || []).join("/") || "-"; }
+  function startBind(j, kind) {
+    var list = kind === "keys" ? actsFor(j).map(function (a) { return a.name; }) : SNES_BTNS.slice();
+    var result = {};
+    if (kind === "keys") {
+      var ub = userBinds(j);
+      actsFor(j).forEach(function (a) { result[a.name] = ub[a.name] || a.btn; });
+    }
+    bind = { player: j, kind: kind, list: list, step: 0, result: result, prev: null, msg: "" };
+    pauseIdx = 0;
+    drawPause(pauseItems());
+  }
+  function finishBind(msg) {
+    // The press that finished is still down, and after TEACH it may now read
+    // as START: count every START as held until it is let go.
+    bind = null; ctlMsg = msg || ""; prevStart = [true, true];
+    pauseView = "controls"; pauseIdx = 0;
+    drawPause(pauseItems());
+  }
+  function bindTick(gs, p1, p2) {
+    var j = bind.player, gp = gs[j], pp = j === 0 ? p1 : p2;
+    if (!gp || !pp) return;
+    if (bind.kind === "teach") {
+      var raw = [];
+      for (var i = 0; i < gp.buttons.length; i++) raw.push(!!(gp.buttons[i] && gp.buttons[i].pressed));
+      if (!bind.prev) { bind.prev = raw; return; }
+      var hit = -1;
+      for (i = 0; i < raw.length; i++) if (raw[i] && !bind.prev[i]) { hit = i; break; }
+      bind.prev = raw;
+      if (hit < 0) return;
+      for (var k in bind.result) if (bind.result[k] === hit) {
+        bind.msg = "THAT ONE IS ALREADY " + k; drawPause(pauseItems()); return;
+      }
+      bind.result[bind.list[bind.step]] = hit; bind.msg = ""; bind.step++;
+      if (bind.step >= bind.list.length) {
+        saveJSON("cab.pad." + j, { id: gp.id, map: bind.result });
+        delete taughtCache[j];
+        logMenu("teach", { player: j + 1, id: gp.id, map: bind.result });
+        finishBind("PLAYER " + (j + 1) + " CONTROLLER SAVED");
+      } else drawPause(pauseItems());
+      return;
+    }
+    var cur = { START: pp.start, SELECT: pp.select };
+    BTN6.forEach(function (n) { cur[n] = !!pp[n]; });
+    if (!bind.prev) { bind.prev = cur; return; }
+    var prev = bind.prev; bind.prev = cur;
+    function edge(n) { return cur[n] && !prev[n]; }
+    if (edge("SELECT")) { finishBind("NOTHING CHANGED"); return; }
+    var name = bind.list[bind.step], got = null;
+    if (edge("START")) got = bind.result[name];              // keep this one
+    else for (var q = 0; q < BTN6.length; q++) if (edge(BTN6[q])) { got = [BTN6[q]]; break; }
+    if (!got) return;
+    bind.result[name] = got; bind.step++;
+    if (bind.step >= bind.list.length) {
+      saveJSON("cab.keys." + GAME + "." + (j + 1), bind.result);
+      delete bindCache[j];
+      logMenu("bind", { player: j + 1, game: GAME, keys: bind.result });
+      finishBind("PLAYER " + (j + 1) + " BUTTONS SAVED");
+    } else drawPause(pauseItems());
+  }
+
   function pauseItems() {
+    if (bind) {
+      var j0 = bind.player;
+      return bind.list.map(function (n, i) {
+        var now = i === bind.step;
+        if (bind.kind === "teach") {
+          return { label: n + " · " + (now ? "PRESS IT NOW" : i < bind.step ? "BUTTON " + bind.result[n] : "") };
+        }
+        return { label: n + " · " + (now ? "PRESS A BUTTON" : btnName(bind.result[n])) };
+      });
+    }
+    if (pauseView === "controls") {
+      var cr = [{ label: "◀ BACK", act: "back" }];
+      for (var cj = 0; cj < 2; cj++) {
+        if (actsFor(cj).length) {
+          var sum = actsFor(cj).map(function (a) { return a.name.split(" ")[0] + " " + btnName(userBinds(cj)[a.name] || a.btn); }).join(" · ");
+          cr.push({ label: "PLAYER " + (cj + 1) + " BUTTONS: " + sum, act: "bindkeys", player: cj });
+        }
+      }
+      for (cj = 0; cj < 2; cj++) cr.push({ label: "PLAYER " + (cj + 1) + " · TEACH MY CONTROLLER", act: "teach", player: cj });
+      if (actsFor(0).length || actsFor(1).length) cr.push({ label: "STANDARD BUTTONS FOR THIS GAME", act: "resetkeys" });
+      cr.push({ label: "FORGET TAUGHT CONTROLLERS", act: "resetpads" });
+      return cr;
+    }
     var PB = window.PINBALL;
     if (pauseView === "tables" && PB && PB.tables) {
       var tr = [{ label: "◀ BACK", act: "back" }];
@@ -576,6 +771,7 @@
     out = out.concat(extras);
     if (PB && PB.tables) out.push({ label: "CHOOSE TABLE ▸", act: "tables" });
     if (rules) out.push({ label: "HOW TO PLAY", act: "rules", el: rules });
+    if (ACTIONS[GAME]) out.push({ label: "CONTROLS ▸", act: "controls" });
     out.push({ label: "TABLE ARCADE ▸", act: "switch" });
     out.push({ label: "◀ EXIT TO ARCADE", act: "exit" });
     return out;
@@ -660,7 +856,9 @@
     box.style.setProperty("--pz-pad", n > 9 ? ".3em" : ".5em");
     var t = document.createElement("div");
     t.id = "pz-title";
-    t.textContent = pauseView === "games" ? "TABLE ARCADE" : pauseView === "tables" ? "PINBALL TABLE" : "PAUSED";
+    t.textContent = bind ? "PLAYER " + (bind.player + 1) + (bind.kind === "teach" ? " · TEACH MY CONTROLLER" : " · CHANGE BUTTONS")
+      : pauseView === "games" ? "TABLE ARCADE" : pauseView === "tables" ? "PINBALL TABLE"
+      : pauseView === "controls" ? "CONTROLS" : "PAUSED";
     box.appendChild(t);
     for (var i = 0; i < items.length; i++) {
       var c = document.createElement("div");
@@ -670,8 +868,12 @@
     }
     var h = document.createElement("div");
     h.id = "pz-hint";
-    h.textContent = pauseView === "main" ? "D-PAD MOVE · A SELECT · B OR START RESUME"
-                                         : "D-PAD MOVE · A SELECT · B BACK";
+    h.textContent = bind
+      ? (bind.msg ? bind.msg + " · " : "") + (bind.kind === "teach"
+          ? "PLAYER " + (bind.player + 1) + ": PRESS EACH BUTTON ON YOUR STICK"
+          : "PLAYER " + (bind.player + 1) + ": PRESS A BUTTON · START KEEPS IT · SELECT CANCELS")
+      : pauseView === "main" ? "D-PAD MOVE · A SELECT · B OR START RESUME"
+      : (ctlMsg && pauseView === "controls" ? ctlMsg + " · " : "") + "D-PAD MOVE · A SELECT · B BACK";
     box.appendChild(h);
     var selEl = box.querySelector(".pz-item.sel");
     if (selEl && selEl.scrollIntoView) selEl.scrollIntoView({ block: "nearest" });
@@ -1079,7 +1281,7 @@
 
   function tick() {
     var gs = pads();
-    var p1 = readPad(gs[0]), p2 = readPad(gs[1]);
+    var p1 = readPad(gs[0], 0), p2 = readPad(gs[1], 1);
     // Clear the menu carry-over the moment the button is genuinely up.
     if (!p1 || !p1.prim) primLock[0] = false;
     if (!p2 || !p2.prim) primLock[1] = false;
@@ -1107,12 +1309,19 @@
     for (var sp = 0; sp < 2; sp++) {
       var pd = sp === 0 ? p1 : p2;
       if (!pd) continue;
+      if (bind) { prevStart[sp] = pd.start; continue; }
       if (pd.start && !pd.select && !prevStart[sp] && !leaving) {
         paused ? closePause(true) : openPause();
       }
       prevStart[sp] = pd.start;
     }
 
+    if (paused && !leaving && bind) {
+      bindTick(gs, p1, p2);
+      prevA = [!!(p1 && p1.a), !!(p2 && p2.a)]; prevB = [!!(p1 && p1.b), !!(p2 && p2.b)];
+      requestAnimationFrame(tick);
+      return;
+    }
     if (paused && !leaving) {
       var btns = pauseItems();
       // Up/down is the natural motion, but left/right and the shoulder buttons
@@ -1146,7 +1355,7 @@
         prevPrim[pk] = pv.prim;
         // B backs out: to the main list from the games list, else back to play.
         if (bEdge) {
-          if (pauseView !== "main") { pauseView = "main"; pauseIdx = 0; drawPause(pauseItems()); }
+          if (pauseView !== "main") { pauseView = "main"; pauseIdx = 0; ctlMsg = ""; drawPause(pauseItems()); }
           else { primLock[pk] = true; closePause(true); }
           break;
         }
@@ -1160,6 +1369,17 @@
         // the lock the game reads it as its first action.
         primLock[pk] = true;
         if (it.act === "switch") { pauseView = "games"; pauseIdx = 0; drawPause(pauseItems()); break; }
+        if (it.act === "controls") { pauseView = "controls"; pauseIdx = 0; ctlMsg = ""; drawPause(pauseItems()); break; }
+        if (it.act === "bindkeys") { startBind(it.player, "keys"); break; }
+        if (it.act === "teach") { startBind(it.player, "teach"); break; }
+        if (it.act === "resetkeys") {
+          saveJSON("cab.keys." + GAME + ".1", null); saveJSON("cab.keys." + GAME + ".2", null); bindCache = {};
+          ctlMsg = "STANDARD BUTTONS BACK"; drawPause(pauseItems()); break;
+        }
+        if (it.act === "resetpads") {
+          saveJSON("cab.pad.0", null); saveJSON("cab.pad.1", null); taughtCache = {};
+          ctlMsg = "CONTROLLERS FORGOTTEN"; drawPause(pauseItems()); break;
+        }
         if (it.act === "back")   { pauseView = "main";  pauseIdx = 0; drawPause(pauseItems()); break; }
         if (it.act === "tables") { pauseView = "tables"; pauseIdx = 0; drawPause(pauseItems()); break; }
         if (it.act === "table") {
@@ -1258,8 +1478,8 @@
         }
       } else {
         if (dot) dot.hidden = true;
-        var map = MAPS[GAME];
-        if (map) {
+        var map = MAPS[GAME], snes = ACTIONS[GAME];
+        if (map || snes) {
           // Worked out as a whole first: two presses can name the same key
           // (A and B both fire), and setting it per press would let the
           // released one cancel the held one.
@@ -1267,9 +1487,28 @@
           function hold(code, on) { if (code) want[code] = want[code] || !!on; }
           var players = [[1, p1], [2, p2]];
           for (var j = 0; j < players.length; j++) {
-            var n = players[j][0], pp = players[j][1], m = map[n];
-            if (!m) continue;
+            var n = players[j][0], pp = players[j][1], m = map && map[n];
             var dirs = ["up", "down", "left", "right"];
+            if (snes && (!pp || !pp.nes || !m)) {
+              // Six-button pad (or no NES layout for this game): SNES layout.
+              var lockS = primLock[j];
+              for (var ds = 0; ds < 4 && !snes.native; ds++) {
+                var dk = snes.dirs[dirs[ds]];
+                if (dk) hold(dk[j], !!pp && pp[dirs[ds]]);
+              }
+              var ub = userBinds(j);
+              for (var ai = 0; ai < snes.acts.length; ai++) {
+                var ac = snes.acts[ai], bl = ub[ac.name] || ac.btn, on = false;
+                if (pp && !lockS) for (var bi = 0; bi < bl.length; bi++) if (pp[bl[bi]]) on = true;
+                hold(ac.keys[j], on);
+              }
+              if (m) {             // and let go of anything the NES layout held
+                for (var dn0 = 0; dn0 < 4; dn0++) hold(m[dirs[dn0]], false);
+                hold(m.a, false); hold(m.b, false); hold(m.ab, false);
+              }
+              continue;
+            }
+            if (!m) continue;
             if (!pp) {
               for (var d0 = 0; d0 < 4; d0++) hold(m[dirs[d0]], false);
               hold(m.a, false); hold(m.b, false); hold(m.ab, false);
