@@ -67,6 +67,10 @@
       1: { up: "KeyW", down: "KeyS", left: "KeyA", right: "KeyD", a: "Space", b: "KeyQ" },
       2: { up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight", a: "Enter", b: "ShiftRight" }
     },
+    "ribbit": {         // D-pad hops, A leaps two rows, B croaks (stuns), A+B tongue
+      1: { up: "KeyW", down: "KeyS", left: "KeyA", right: "KeyD", a: "Space", b: "KeyQ", ab: "KeyE" },
+      2: { up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight", a: "Enter", b: "ShiftRight", ab: "Slash" }
+    },
     "banana-barrage": {
       // D-pad walks (left/right) and sets the angle (up/down). Hold B and the
       // same D-pad aims (left/right) and sets the power (up/down). A throws.
