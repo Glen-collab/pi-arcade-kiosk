@@ -205,6 +205,8 @@ update is a file copy. Do this the next time the Pi is on the LAN.
 | `table-arcade` (main) | `cef0897`, `2e63e80`, `75ccd3b` Ribbit + Big Pond; `7ca930c` six-button | `index.html`, `README.md`, `games/ribbit.html`, `games/assets/ribbit/champion-red.png`, `games/assets/ribbit/champion-blue.png`, `games/word-forge.html`, `games/rainbow-unicorn-quest.html`, `games/pinball/js/input.js` |
 | `pi-arcade-kiosk` (cocktail-table) | `4ee256a` Ribbit map; `2fd59d3` six-button, plus this edit | `frontend/table-shim.js`, `docs/CONTROLLERS.md`, this file |
 
+| `star-trek` (master, separate repo) | `af7a902` US spelling | run `./deploy.sh` in `Desktop/star-trek`: it copies `games/star-trek.html` AND `games/assets/startrek/` (now with the six enemy ships from Glen's Meta sheet, cut 2026-12-14) to the Pi with an md5 check. The ship PNGs are on THIS PC only, never in git: a fresh clone does not have them. |
+
 What it adds on the cabinet: **Ribbit** (new game, 10 levels to the Big Pond)
 and **six-button SNES-style controls** in every table game, with a
 CONTROLS ▸ entry in the pause menu (see `docs/CONTROLLERS.md`).
@@ -221,7 +223,7 @@ CONTROLS ▸ entry in the pause menu (see `docs/CONTROLLERS.md`).
    `~/pi_arcade_kiosk/frontend/`. Make `~/table-arcade/games/assets/ribbit/`
    first.
 4. No restart: the kiosk serves from disk. Reload the picker (or reboot) and
-   check, on the screen: Ribbit's tile is in the picker; Ribbit starts in
+   check, on the screen: Ribbit's tile is in the picker; Star Trek's enemies are pictures, not line drawings; Ribbit starts in
    2 PLAYER; Start opens the pause menu and shows CONTROLS ▸.
 5. With the real arcade sticks: if any button does the wrong thing, pause >
    CONTROLS ▸ > TEACH MY CONTROLLER for that seat, once. It is remembered on
