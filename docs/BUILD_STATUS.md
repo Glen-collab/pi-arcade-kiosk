@@ -202,8 +202,8 @@ update is a file copy. Do this the next time the Pi is on the LAN.
 
 | Repo | Commit(s) | Files |
 |---|---|---|
-| `table-arcade` (main) | `cef0897`, `2e63e80`, `75ccd3b` Ribbit + Big Pond; the six-button commit after them | `index.html`, `README.md`, `games/ribbit.html`, `games/assets/ribbit/champion-red.png`, `games/assets/ribbit/champion-blue.png`, `games/word-forge.html`, `games/rainbow-unicorn-quest.html`, `games/pinball/js/input.js` |
-| `pi-arcade-kiosk` (cocktail-table) | `4ee256a` Ribbit map; the six-button commit after it | `frontend/table-shim.js`, `docs/CONTROLLERS.md`, this file |
+| `table-arcade` (main) | `cef0897`, `2e63e80`, `75ccd3b` Ribbit + Big Pond; `7ca930c` six-button | `index.html`, `README.md`, `games/ribbit.html`, `games/assets/ribbit/champion-red.png`, `games/assets/ribbit/champion-blue.png`, `games/word-forge.html`, `games/rainbow-unicorn-quest.html`, `games/pinball/js/input.js` |
+| `pi-arcade-kiosk` (cocktail-table) | `4ee256a` Ribbit map; `2fd59d3` six-button, plus this edit | `frontend/table-shim.js`, `docs/CONTROLLERS.md`, this file |
 
 What it adds on the cabinet: **Ribbit** (new game, 10 levels to the Big Pond)
 and **six-button SNES-style controls** in every table game, with a
