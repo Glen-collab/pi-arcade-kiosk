@@ -207,6 +207,8 @@ update is a file copy. Do this the next time the Pi is on the LAN.
 
 | `star-trek` (master, separate repo) | `af7a902` US spelling, `fde263e` break-away, `26a3ce6` comm faces, `cf3f881` enemy hails, `41a167e` music + sounds | run `./deploy.sh` in `Desktop/star-trek`: it copies `games/star-trek.html` AND `games/assets/startrek/` (now with the six enemy ships from Glen's Meta sheet plus three *-away.png break-away side views and 16 portrait-*.png faces: 8 crew + 8 villains, 2026-12-14; plus Glen's music, sound effects and voice clips in sfx/ and voice/, originals in source/2026-12-14/) to the Pi with an md5 check. The ship PNGs are on THIS PC only, never in git: a fresh clone does not have them. |
 
+| **Starfleet Academy** (new game) | `star-trek` `6691da7`, `table-arcade` `0214598` (menu tile), `pi-arcade-kiosk` `d7a223a` (controls) | the same `./deploy.sh` run copies `games/starfleet-academy.html` and `games/academy/` (question files); also copy `table-arcade/index.html` and `pi_arcade_kiosk/frontend/table-shim.js` as listed above. Check: the STARFLEET ACADEMY tile is on the menu and an exam starts with 2 cadets. |
+
 What it adds on the cabinet: **Ribbit** (new game, 10 levels to the Big Pond)
 and **six-button SNES-style controls** in every table game, with a
 CONTROLS ▸ entry in the pause menu (see `docs/CONTROLLERS.md`).
