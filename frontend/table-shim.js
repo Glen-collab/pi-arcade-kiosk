@@ -59,6 +59,10 @@
       1: { up: "KeyW", down: "KeyS", left: "KeyA", right: "KeyD", a: "Space", b: "Space" },
       2: { up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight", a: "Enter", b: "Enter" }
     },
+    "starfleet-academy": { // D-pad picks an answer, A locks in / next, B asks the examiner
+      1: { up: "KeyW", down: "KeyS", left: "KeyA", right: "KeyD", a: "Space", b: "KeyQ" },
+      2: { up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight", a: "Enter", b: "ShiftRight" }
+    },
     "star-trek": {     // Tactical: D-pad aims, A phasers, B torpedo, A+B console (1P)
                        // Engineering: D-pad picks an answer, A confirms, B calls the officer
       1: { up: "KeyW", down: "KeyS", left: "KeyA", right: "KeyD", a: "Space", b: "KeyQ", ab: "KeyE" },
@@ -106,6 +110,9 @@
       { name: "HYPERSPACE", keys: ["KeyE", "ShiftRight"], btn: ["X"] } ] },
     "iron-treads": { dirs: WASD, acts: [
       { name: "FIRE", keys: ["Space", "Enter"], btn: ["A", "B"] } ] },
+    "starfleet-academy": { dirs: WASD, acts: [
+      { name: "LOCK IN / NEXT", keys: ["Space", "Enter"], btn: ["A"] },
+      { name: "ASK EXAMINER", keys: ["KeyQ", "ShiftRight"], btn: ["B"] } ] },
     "star-trek": { dirs: WASD, acts: [
       { name: "PHASERS / CONFIRM", keys: ["Space", "Enter"], btn: ["A"] },
       { name: "TORPEDO / OFFICER", keys: ["KeyQ", "ShiftRight"], btn: ["B"] },
