@@ -192,9 +192,14 @@ came back showing negative cost, which is impossible — run-to-run variance
 
 ---
 
-## WAITING TO DEPLOY TO THE PI (written 2026-12-14)
+## DEPLOYED TO THE PI 2026-12-15 (was: waiting to deploy, written 2026-12-14)
 
-The Pi was off while this was built, so none of it is on the cabinet yet.
+**Done 2026-12-15:** every file below copied, md5-checked against this PC, and served by
+the kiosk (Flask on :8088, games under /table/). Backup of the replaced files on the Pi:
+`~/deploy-backup-2026-12-15/` (127 MB). Nothing on the Pi had been hand-edited (every
+file matched a git version first). Still to check by eye on the cabinet: steps 4 and 5.
+
+The Pi was off while this was built, so none of it was on the cabinet until then.
 Everything is pushed to GitHub; the Pi's copies are NOT git checkouts, so the
 update is a file copy. Do this the next time the Pi is on the LAN.
 
