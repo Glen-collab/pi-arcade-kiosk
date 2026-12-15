@@ -64,7 +64,7 @@
       2: { up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight", a: "Enter", b: "ShiftRight" }
     },
     "star-trek": {     // Tactical: D-pad aims, A phasers, B torpedo, A+B console (1P)
-                       // Engineering: D-pad picks an answer, A confirms, B calls the officer
+                       // Engineering: D-pad picks a problem, then an answer; A confirms, B hint / back
       1: { up: "KeyW", down: "KeyS", left: "KeyA", right: "KeyD", a: "Space", b: "KeyQ", ab: "KeyE" },
       2: { up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight", a: "Enter", b: "ShiftRight" }
     },

@@ -209,6 +209,7 @@ update is a file copy. Do this the next time the Pi is on the LAN.
 
 | **Star Trek: backdrops, star chart, new officers** | `star-trek` `ce19f36` | same `./deploy.sh` run; it also copies the new art (bg-*.jpg and portrait-riker/troi/crusher/guinan, plus replaced picard/worf/data PNGs), which exists only on the PC. Check: battles have painted space behind them and faces show beside console questions. |
 | **Star Trek: YOU + CPU, 1-player console** | `star-trek` `58654db` | same `./deploy.sh` run. Check: setup shows YOU + CPU; in it the CPU flies the top screen and shoots ships. |
+| **Star Trek: voice clips + engineering board** | `star-trek` `7e78b92`, `ec26b02` (voices, beeps), `3b89c11` (board) | same `./deploy.sh` run (the clips are local-only, in voice/ and sfx/). Check: the engineering console shows four cards (SHIELDS, CREW, HULL, WEAPONS) and a direction opens one. |
 | **Starfleet Academy** (new game) | `star-trek` `6691da7`, `table-arcade` `0214598` (menu tile), `pi-arcade-kiosk` `d7a223a` (controls) | the same `./deploy.sh` run copies `games/starfleet-academy.html` and `games/academy/` (question files); also copy `table-arcade/index.html` and `pi_arcade_kiosk/frontend/table-shim.js` as listed above. Check: the STARFLEET ACADEMY tile is on the menu and an exam starts with 2 cadets. |
 
 What it adds on the cabinet: **Ribbit** (new game, 10 levels to the Big Pond)
